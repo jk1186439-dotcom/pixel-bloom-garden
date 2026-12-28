@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素花园 · Pixel Bloom Garden</title>
+<meta name="description" content="像素花园：点击种下程序生成的原创像素花，切换季节与昼夜，保存为图片。单文件、离线可用。">
+<meta name="keywords" content="像素花园,生成艺术,创意页面,单文件网页">
+<meta property="og:title" content="像素花园 · Pixel Bloom Garden">
+<meta property="og:description" content="点击种花，切换四季昼夜，把你的花园保存成图片。">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#101827;color:#eef2ff}
+header{max-width:980px;margin:auto;padding:22px 16px 10px}h1{margin:0;font-size:clamp(28px,5vw,44px)}p{color:#b9c4de;line-height:1.7}
+main{max-width:980px;margin:auto;padding:8px 16px 28px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button,select{border:1px solid #3b4a6b;background:#1b2740;color:#eef2ff;border-radius:999px;padding:9px 14px;font-size:15px;cursor:pointer}
+button:hover,button.on{background:#31518f}canvas{width:100%;height:auto;display:block;border-radius:18px;border:1px solid #33415f;touch-action:manipulation;cursor:crosshair;background:#87b7d9}
+.stats{display:flex;gap:16px;flex-wrap:wrap;color:#cbd6f2;margin-top:12px}small{color:#8fa0c2}
+</style>
+</head>
+<body>
+<header><h1>🌸 像素花园</h1><p>点击画布任意位置种下一朵程序生成的像素花。切换季节与昼夜，撤销、清空，或把整座花园保存为 PNG。全部在本地运行，无需联网。</p></header>
+<main>
+<div class="bar">
+<label>季节 <select id="season"><option value="spring">春</option><option value="summer">夏</option><option value="autumn">秋</option><option value="winter">冬</option></select></label>
+<button id="nightBtn">🌙 夜晚</button><button id="scatter">✨ 随机撒 12 朵</button><button id="undo">↩ 撤销</button><button id="clear">清空</button><button id="save">⬇ 保存 PNG</button>
+</div>
+<canvas id="c" width="960" height="560" aria-label="像素花园画布，点击种花"></canvas>
+<div class="stats"><span id="count">花朵：0</span><span id="hint">小提示：越靠下种，花越大，像近景一样。</span></div>
+<p><small>演示说明：花朵由代码随机生成，为虚构演示图案，不含真实个人信息。</small></p>
+</main>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let flowers=[],night=false;
+const palettes={spring:['#ff8fb3','#ffb3c7','#ffd166','#c084fc','#ffffff'],summer:['#ff6b6b','#ffa94d','#ffe066','#4dabf7','#63e6be'],autumn:['#e8590c','#f08c00','#fab005','#c2255c','#a61e4d'],winter:['#a5d8ff','#e7f5ff','#b197fc','#ffa8a8','#ffffff']};
+const skies={spring:['#8ec9e8','#dff3ff','#79b473'],summer:['#5fb2e8','#cdeffd','#4f9d55'],autumn:['#e8b07d','#fde8cf','#8a9a4b'],winter:['#9db8d2','#eef4fb','#dfe9f2']};
+function season(){return document.getElementById('season').value}
+function draw(){
+ const s=skies[season()],g=x.createLinearGradient(0,0,0,560);
+ if(night){g.addColorStop(0,'#0b1026');g.addColorStop(.72,'#1c2a4a');g.addColorStop(.73,'#17301f');g.addColorStop(1,'#0f2417')}
+ else{g.addColorStop(0,s[0]);g.addColorStop(.72,s[1]);g.addColorStop(.73,s[2]);g.addColorStop(1,s[2])}
+ x.fillStyle=g;x.fillRect(0,0,960,560);
+ if(night){x.fillStyle='#f5f0c8';x.beginPath();x.arc(850,80,34,0,7);x.fill();x.fillStyle='#fff';for(let i=0;i<70;i++){x.fillRect((i*137)%960,(i*53)%300,2,2)}}
+ else{x.fillStyle='#fff3b0';x.beginPath();x.arc(850,80,38,0,7);x.fill()}
+ flowers.slice().sort((a,b)=>a.y-b.y).forEach(f=>drawFlower(f));
+ document.getElementById('count').textContent='花朵：'+flowers.length;
+}
+function px(px_,py,s,c){x.fillStyle=c;x.fillRect(px_,py,s,s)}
+function drawFlower(f){
+ const u=f.size/5;
+ x.strokeStyle=night?'#2f7d4f':'#2b7a3d';x.lineWidth=Math.max(2,u*.7);
+ x.beginPath();x.moveTo(f.x,f.y);x.quadraticCurveTo(f.x+f.lean,f.y-f.h/2,f.x+f.lean*1.4,f.y-f.h);x.stroke();
+ const hx=f.x+f.lean*1.4,hy=f.y-f.h;
+ // leaves
+ px(f.x-u*2,f.y-f.h*.45,u*2,night?'#2f7d4f':'#37b24d');px(f.x+u,f.y-f.h*.62,u*2,night?'#2f7d4f':'#37b24d');
+ // pixel petals: ring of squares
+ for(let i=0;i<8;i++){const a=i*Math.PI/4+f.rot;px(hx+Math.cos(a)*u*1.7-u,hy+Math.sin(a)*u*1.7-u,u*2,f.color)}
+ px(hx-u,hy-u,u*2,'#ffd43b');px(hx-u/2,hy-u/2,u,'#f08c00');
+}
+function plant(cx,cy){
+ const depth=Math.max(0,Math.min(1,(cy-330)/230));
+ const pal=palettes[season()];
+ flowers.push({x:cx,y:Math.max(cy,350),h:36+depth*70+Math.random()*26,size:14+depth*26+Math.random()*8,color:pal[Math.floor(Math.random()*pal.length)],lean:(Math.random()-.5)*22,rot:Math.random()});
+ if(flowers.length>400)flowers.shift();
+ draw();
+}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();plant((e.clientX-r.left)*960/r.width,(e.clientY-r.top)*560/r.height)});
+document.getElementById('season').onchange=draw;
+document.getElementById('nightBtn').onclick=e=>{night=!night;e.target.textContent=night?'☀️ 白天':'🌙 夜晚';e.target.classList.toggle('on',night);draw()};
+document.getElementById('scatter').onclick=()=>{for(let i=0;i<12;i++)plant(30+Math.random()*900,370+Math.random()*175)};
+document.getElementById('undo').onclick=()=>{flowers.pop();draw()};
+document.getElementById('clear').onclick=()=>{flowers=[];draw()};
+document.getElementById('save').onclick=()=>{const a=document.createElement('a');a.download='pixel-bloom-garden.png';a.href=cv.toDataURL('image/png');a.click()};
+for(let i=0;i<18;i++)plant(40+Math.random()*880,380+Math.random()*165);
+draw();
+</script>
+</body>
+</html>
