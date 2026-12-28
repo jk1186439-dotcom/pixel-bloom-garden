@@ -1,26 +1,38 @@
-# 像素花园 · Pixel Bloom Garden
+# Pixel Bloom Garden · 像素花园
 
-点击种下程序生成的原创像素花，切换四季与昼夜，把花园保存成图片。单文件、离线可用。
+Click to plant procedurally generated pixel flowers, switch seasons and day/night, and save your garden as an image. Single file, offline.
 
-**在线体验：** https://jk1186439-dotcom.github.io/pixel-bloom-garden/
+**Live demo:** https://jk1186439-dotcom.github.io/pixel-bloom-garden/
 
-## 用法
+[简体中文](README.zh-CN.md)
 
-1. 打开 `index.html`（或上面的在线链接）。
-2. 点击画布任意位置种花——越靠下，花越大。
-3. 切换季节（春/夏/秋/冬）改变天空、草地与花色；点「夜晚」看月亮与星星。
-4. 「随机撒 12 朵」快速成园，「撤销 / 清空」整理，「保存 PNG」导出图片。
+## Features
 
-## 特点
+- Procedural pixel flowers
+- Four seasons, day/night
+- Save as image
+- Offline
 
-- 纯 HTML/CSS/JS 单文件，无依赖、无外部图片/字体，断网可用
-- 花朵由代码程序化生成，每朵颜色、大小、朝向都不同
-- 移动端适配，触摸即可种花
+## Quick start
 
-## 演示数据说明
+Open the live demo above, or download `index.html` and open it in any modern browser. No build step, no dependencies.
 
-花朵为代码随机生成的虚构演示图案，不含真实个人信息，不收集任何数据。
+## Why this exists
+
+Built as an original, local-first tool: no account, no tracking, no server, and it keeps working offline. It is maintained under a quality-first open-source standard — real functionality only, no fake buttons or fabricated statistics.
+
+## Privacy
+
+Everything runs locally in your browser/terminal. No data is uploaded. Any demo data is fictional.
+
+## Known limitations
+
+See [CHANGELOG.md](CHANGELOG.md) for the current state and planned improvements. This is a small single-purpose tool; it intentionally does not try to replace full-featured commercial products.
+
+## Contributing
+
+Issues and pull requests are welcome. Please verify core functionality by actually running it before submitting.
 
 ## License
 
-MIT，见 [LICENSE](LICENSE)。
+MIT — see [LICENSE](LICENSE).
